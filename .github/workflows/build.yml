@@ -14,7 +14,12 @@ jobs:
       - name: Build
         run: |
           F=$(find . -name settings.gradle.kts -not -path './.git/*' | head -n 1)
-          if [ -z "$F" ]; then echo "KHONG THAY settings.gradle.kts, hay tai file du an len repo"; exit 1; fi
+          if [ -z "$F" ]; then
+            Z=$(find . -name '*.zip' -not -path './.git/*' | head -n 1)
+            if [ -z "$Z" ]; then echo "Chua co file du an hoac file zip"; exit 1; fi
+            mkdir -p proj && unzip -q "$Z" -d proj
+            F=$(find proj -name settings.gradle.kts | head -n 1)
+          fi
           cd "$(dirname "$F")"
           gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
